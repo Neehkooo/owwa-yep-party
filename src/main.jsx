@@ -16,6 +16,17 @@ const event = {
    then Dance for All. */
 const scenes = [
   {
+    id: 'special',
+    idxLabel: 'Special',
+    name: 'Special Performance Backdrop',
+    short: 'Special Performance',
+    title: 'Special Performance',
+    note: 'A special number for everyone',
+    time: 'Special number',
+    /* no song starts on its own for this part; the operator picks one */
+    noAutoplay: true,
+  },
+  {
     id: 'landing',
     idxLabel: 'Intro',
     name: 'Landing Backdrop',
@@ -799,30 +810,164 @@ function Logo({file, label}) {
   );
 }
 
+/* a small steady random number, so every star keeps its own place */
+function seeded(seed, n) {
+  const v = Math.sin((seed + n) * 12.9898) * 43758.5453;
+  return v - Math.floor(v);
+}
+
 function Stars({depth = 'far'}) {
   const far = depth === 'far';
-  const count = far ? 62 : 34;
+  /* five sizes from a pin prick to a wide glint, so the sky has depth */
+  const sizes = far ? [1.6, 2.1, 2.7, 3.5, 4.8] : [2.4, 3.2, 4.2, 5.4, 7];
+  const count = far ? 110 : 58;
   const base = far ? 0 : 500;
   return (
     <div className={`stars stars--${depth}`} aria-hidden="true">
       {Array.from({length: count}, (_, i) => {
         const seed = i + base;
-        const big = seed % 9 === 0;
-        const size = big ? (far ? 3.5 : 5) : far ? 2 : 3;
+        const size = sizes[Math.floor(seeded(seed, 1) * sizes.length)];
         return (
           <i
             key={seed}
             style={{
-              left: `${(seed * 73.37) % 100}%`,
-              top: `${(seed * 37.71) % 88}%`,
+              left: `${(seeded(seed, 2) * 100).toFixed(2)}%`,
+              top: `${(seeded(seed, 3) * 94).toFixed(2)}%`,
               width: size,
               height: size,
-              animationDelay: `${-(seed % 13) * 0.37}s`,
+              opacity: 0.45 + seeded(seed, 5) * 0.55,
+              boxShadow:
+                size >= 4.2
+                  ? '0 0 12px 3px rgba(186, 216, 255, .7)'
+                  : size >= 3
+                    ? '0 0 8px 2px rgba(182, 215, 255, .55)'
+                    : undefined,
+              animationDelay: `${-(seeded(seed, 4) * 6).toFixed(2)}s`,
+              animationDuration: `${(far ? 4.4 : 2.4) + seeded(seed, 6) * 2.6}s`,
             }}
           />
         );
       })}
     </div>
+  );
+}
+
+/* soft snow, slow and light, so it reads as Christmas and not as noise */
+function Snow() {
+  const flakes = React.useMemo(
+    () =>
+      Array.from({length: 58}, (_, i) => {
+        const size = 2 + seeded(i + 9, 1) * 8;
+        return {
+          key: i,
+          left: `${(seeded(i + 9, 2) * 100).toFixed(2)}%`,
+          size: `${size.toFixed(1)}px`,
+          dur: `${(15 + seeded(i + 9, 3) * 17).toFixed(1)}s`,
+          delay: `${(-seeded(i + 9, 4) * 32).toFixed(1)}s`,
+          sway: `${(3.2 + seeded(i + 9, 5) * 4.4).toFixed(1)}s`,
+          drift: `${((seeded(i + 9, 6) - 0.5) * 70).toFixed(0)}px`,
+          o: (0.3 + seeded(i + 9, 7) * 0.55).toFixed(2),
+        };
+      }),
+    []
+  );
+
+  return (
+    <div className="snow" aria-hidden="true">
+      {flakes.map((f) => (
+        <i
+          key={f.key}
+          style={{
+            left: f.left,
+            width: f.size,
+            height: f.size,
+            '--dur': f.dur,
+            '--delay': f.delay,
+            '--sway': f.sway,
+            '--drift': f.drift,
+            '--o': f.o,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/* the night country past the balustrade: two ridges, then a pine line */
+function Scenery() {
+  return (
+    <svg
+      className="scenery"
+      viewBox="0 0 1200 160"
+      preserveAspectRatio="none"
+      overflow="visible"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="ridge-far" x1="0" y1="0" x2="0" y2="1">
+          <stop stopColor="#48609a" />
+          <stop offset="1" stopColor="#22345a" />
+        </linearGradient>
+        <linearGradient id="ridge-near" x1="0" y1="0" x2="0" y2="1">
+          <stop stopColor="#2b3f68" />
+          <stop offset="1" stopColor="#101c31" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M0 108 L96 62 L168 92 L246 44 L330 84 L402 60 L470 90 L560 40 L640 82 L722 56 L800 88 L884 50 L966 86 L1050 62 L1128 90 L1200 72 L1200 160 L0 160 Z"
+        fill="url(#ridge-far)"
+        opacity=".82"
+      />
+      <path
+        d="M0 128 L72 100 L140 120 L212 86 L286 118 L360 98 L432 124 L510 82 L590 118 L664 100 L740 122 L818 92 L892 120 L968 102 L1044 124 L1124 100 L1200 118 L1200 160 L0 160 Z"
+        fill="url(#ridge-near)"
+        opacity=".9"
+      />
+      {Array.from({length: 52}, (_, i) => {
+        const x = i * 23 + seeded(i, 8) * 10;
+        const h = 22 + seeded(i, 9) * 52;
+        const w = 6 + seeded(i, 10) * 6;
+        return (
+          <path
+            key={i}
+            d={`M${x - w} 160 L${x} ${160 - h} L${x + w} 160 Z`}
+            fill="#081120"
+            opacity=".86"
+          />
+        );
+      })}
+      <rect x="0" y="128" width="1200" height="32" fill="#060d18" opacity=".45" />
+    </svg>
+  );
+}
+
+/* red carpet whose gold border follows its slanted edges */
+function Carpet() {
+  return (
+    <svg className="carpet" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="carpet-red" x1="0" y1="0" x2="1" y2="0">
+          <stop stopColor="#6d0812" />
+          <stop offset=".3" stopColor="#ad1120" />
+          <stop offset=".5" stopColor="#d01f33" />
+          <stop offset=".72" stopColor="#a30f1c" />
+          <stop offset="1" stopColor="#650711" />
+        </linearGradient>
+        <linearGradient id="carpet-sheen" x1="0" y1="0" x2="0" y2="1">
+          <stop stopColor="#fff" stopOpacity=".18" />
+          <stop offset=".6" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <polygon
+        points="27,0 73,0 100,100 0,100"
+        fill="url(#carpet-red)"
+        stroke="#e8c069"
+        strokeWidth="3"
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
+      <polygon points="27,0 73,0 100,100 0,100" fill="url(#carpet-sheen)" />
+    </svg>
   );
 }
 
@@ -903,7 +1048,7 @@ function Scene({scene, active}) {
           <>
             <div className="event-logos">
               <Logo file="owwa.svg" label="OWWA" />
-              <Logo file="bagong-pilipinas.webp" label="Bagong Pilipinas" />
+              <Logo file="bagong-pilipinas.png" label="Bagong Pilipinas" />
             </div>
             <div className="year">{event.year}</div>
             <h1>
@@ -933,9 +1078,12 @@ function Backdrop() {
   const {scene, trackKey, paused, volume, broadcast} = useGalaChannel();
   const [full, toggleFull] = useFullscreen();
   const phase = useTimeOfDay();
+  const currentPart = scenes.find((s) => s.id === scene);
   const playlist = MUSIC[scene] || null;
-  const trackIndex = trackIndexFor(scene, trackKey);
-  const currentTrack = playlist ? playlist.tracks[trackIndex] : null;
+  /* parts marked `noAutoplay` stay silent until the remote picks a song */
+  const picked = typeof trackKey === 'string' && trackKey.startsWith(`${scene}:`);
+  const trackIndex = currentPart?.noAutoplay && !picked ? -1 : trackIndexFor(scene, trackKey);
+  const currentTrack = playlist && trackIndex >= 0 ? playlist.tracks[trackIndex] : null;
   const {audioRef, blocked, enableSound} = useSceneMusic(currentTrack, paused, volume);
 
   React.useEffect(() => {
@@ -955,9 +1103,11 @@ function Backdrop() {
         ))}
       </div>
       <div className="wall-texture" aria-hidden="true" />
+      <div className="wall-ornament" aria-hidden="true" />
       <Stars depth="far" />
       <Stars depth="near" />
       <Falling />
+      <Snow />
       <div className="haze" aria-hidden="true" />
       <div className="lights" aria-hidden="true">
         {[9, 19, 31, 69, 81, 91].map((x, i) => (
@@ -975,7 +1125,9 @@ function Backdrop() {
       <Beams />
       <Chandelier />
       <div className="floor" />
-      <div className="carpet" />
+      <div className="moon" aria-hidden="true" />
+      <Scenery />
+      <Carpet />
       <div className="footlights" aria-hidden="true">
         {Array.from({length: 11}, (_, i) => (
           <i key={i} />
@@ -1088,7 +1240,9 @@ function Remote() {
   } = useGalaChannel();
   const current = scenes.find((s) => s.id === scene) ?? scenes[0];
   const playlist = MUSIC[scene] || null;
-  const trackIndex = trackIndexFor(scene, trackKey);
+  const picked = typeof trackKey === 'string' && trackKey.startsWith(`${scene}:`);
+  const trackIndex =
+    current.noAutoplay && !picked ? -1 : trackIndexFor(scene, trackKey);
   const now = useClock();
   const clockTime = now.toLocaleTimeString('en-PH', {
     hour: 'numeric',
@@ -1215,7 +1369,11 @@ function Remote() {
                   if (paused) pauseMusic(false);
                 }}
               />
-              <p className="playlist-hint">This song plays with the selected backdrop.</p>
+              <p className="playlist-hint">
+                {current.noAutoplay
+                  ? 'No song starts on its own for this part. Pick one above to play it.'
+                  : 'This song plays with the selected backdrop.'}
+              </p>
             </>
           ) : (
             <p className="playlist-empty">
