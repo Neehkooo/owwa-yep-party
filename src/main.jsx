@@ -611,10 +611,12 @@ function Curtain({right = false}) {
     >
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="0">
-          <stop stopColor="#48060e" />
-          <stop offset=".45" stopColor="#d71c2e" />
-          <stop offset=".7" stopColor="#8b091b" />
-          <stop offset="1" stopColor="#ee3540" />
+          <stop stopColor="#2b0208" />
+          <stop offset=".28" stopColor="#7d0817" />
+          <stop offset=".5" stopColor="#c0182c" />
+          <stop offset=".68" stopColor="#7a0614" />
+          <stop offset=".88" stopColor="#4a030c" />
+          <stop offset="1" stopColor="#250207" />
         </linearGradient>
         <linearGradient id={`${gradientId}-shade`} x1="0" y1="0" x2="1" y2="0">
           <stop stopColor="#000" stopOpacity=".6" />
@@ -636,6 +638,8 @@ function Curtain({right = false}) {
       ))}
       <path d="M0 407 Q50 448 100 425" fill="none" stroke="#eac15c" strokeWidth="12" />
       <path d="M0 416 Q50 457 100 434" fill="none" stroke="#a76b20" strokeWidth="3" />
+      <path d="M20 0 Q16 220 12 440 Q10 660 8 900" fill="none" stroke="#ff8a92" strokeOpacity=".18" strokeWidth="9" />
+      <path d="M0 898 H238" fill="none" stroke="#c9a24a" strokeOpacity=".65" strokeWidth="4" />
       <path
         d="M0 0H300Q280 245 90 425Q130 610 235 900H0Z"
         fill={`url(#${gradientId}-shade)`}
@@ -738,6 +742,22 @@ function Bokeh() {
 function Chandelier() {
   return (
     <svg className="chandelier" viewBox="0 0 400 230" aria-hidden="true">
+      <defs>
+        <radialGradient id="chan-glow">
+          <stop stopColor="#ffeec2" stopOpacity=".38" />
+          <stop offset=".55" stopColor="#ffd98a" stopOpacity=".14" />
+          <stop offset="1" stopColor="#ffcb6a" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="chan-flame">
+          <stop stopColor="#fffbe6" />
+          <stop offset=".4" stopColor="#ffe3a0" stopOpacity=".75" />
+          <stop offset="1" stopColor="#ffc766" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="200" cy="128" r="168" fill="url(#chan-glow)" />
+      {[55, 105, 150, 250, 295, 345].map((x) => (
+        <circle key={`glow-${x}`} cx={x} cy="70" r="26" fill="url(#chan-flame)" />
+      ))}
       <g fill="none" stroke="#fff1bf" strokeWidth="2.5">
         <path d="M200 0V150 M180 32Q200 5 220 32L200 55Z M200 42Q130 85 125 145M200 42Q270 85 275 145" />
         {[55, 105, 150, 250, 295, 345].map((x) => (
@@ -750,6 +770,13 @@ function Chandelier() {
         ))}
         <path d="M125 145Q200 220 275 145M150 175Q200 225 250 175" strokeDasharray="2 5" />
         <path d="M200 195l-7 14 7 14 7-14Z" fill="#fff4cc" />
+      </g>
+      <g fill="none" stroke="#ffe9b8" strokeOpacity=".55" strokeWidth="1.4">
+        <ellipse cx="200" cy="146" rx="88" ry="16" />
+        <ellipse cx="200" cy="186" rx="52" ry="11" />
+        {[80, 120, 160, 240, 280, 320].map((x) => (
+          <path key={`drop-${x}`} d={`M${x} 112 V142`} strokeDasharray="1.5 5" />
+        ))}
       </g>
     </svg>
   );
@@ -949,6 +976,11 @@ function Backdrop() {
       <Chandelier />
       <div className="floor" />
       <div className="carpet" />
+      <div className="footlights" aria-hidden="true">
+        {Array.from({length: 11}, (_, i) => (
+          <i key={i} />
+        ))}
+      </div>
       <div className="rail" aria-hidden="true">
         <div className="rail-top" />
         <div className="balusters">

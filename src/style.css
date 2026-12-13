@@ -276,8 +276,8 @@ body {
   top: 0;
   left: 50%;
   z-index: 1;
-  width: min(25vw, 40vh);
-  height: 23vh;
+  width: min(22vw, 34vh);
+  height: 19vh;
   transform: translateX(-50%);
   filter: drop-shadow(0 0 8px #ffe7a4);
   transform-origin: 50% 0;
@@ -300,9 +300,9 @@ body {
   position: absolute;
   top: 0;
   z-index: 5;
-  width: 21%;
+  width: 20%;
   height: 100%;
-  filter: drop-shadow(0 0 14px #0009);
+  filter: drop-shadow(0 0 22px rgba(0, 0, 0, .75)) drop-shadow(0 0 60px rgba(120, 8, 20, .25));
   pointer-events: none;
 }
 
@@ -320,7 +320,7 @@ body {
   overflow: hidden;
   perspective: 420px;
   perspective-origin: 50% 0;
-  background: linear-gradient(#16253f, #0a1326);
+  background: linear-gradient(#213a60, #101d34 55%, #070e1d);
 }
 
 /* the parquet recedes toward the balustrade instead of sitting flat */
@@ -367,7 +367,51 @@ body {
 
 .rail-top {
   height: 13%;
-  background: linear-gradient(#fff, #c7c9ce, #f4f2eb);
+  background: linear-gradient(#fffdf4, #f2ecdb 38%, #d3b877 74%, #a98a44);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .7), 0 3px 10px rgba(0, 0, 0, .45);
+}
+
+/* soft shadow falling from the balustrade onto the boards */
+.rail::after {
+  content: '';
+  position: absolute;
+  top: 88%;
+  left: 0;
+  right: 0;
+  height: 40%;
+  background: radial-gradient(ellipse 62% 100% at 50% 0%, rgba(0, 0, 0, .55), transparent 76%);
+  pointer-events: none;
+}
+
+/* warm lamps along the balustrade, so the rail has light on it */
+.footlights {
+  position: absolute;
+  bottom: 21.5%;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  height: 4vh;
+  pointer-events: none;
+}
+
+.footlights i {
+  width: 11vh;
+  height: 3.2vh;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 100%, rgba(255, 231, 174, .55), rgba(255, 198, 108, .16) 52%, transparent 72%);
+  filter: blur(3px);
+  animation: lamp 6s ease-in-out infinite alternate;
+}
+
+.footlights i:nth-child(2n) { animation-delay: -2.2s; }
+.footlights i:nth-child(3n) { animation-delay: -4.1s; }
+
+@keyframes lamp {
+  from { opacity: .7; }
+  to { opacity: 1; }
 }
 
 .balusters {
@@ -415,7 +459,7 @@ body {
 /* the landing lockup carries logos, year, title, theme and date,
    so it starts higher and runs a touch smaller to clear the rail */
 .scene--landing {
-  padding-top: 16vh;
+  padding-top: 20vh;
 }
 
 .scene--landing .year {
